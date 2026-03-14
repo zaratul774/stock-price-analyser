@@ -21,10 +21,13 @@ from analyser import (
 def make_df(days: int = 100, start_price: float = 100.0, seed: int = 42) -> pd.DataFrame:
     """Generate a synthetic OHLCV DataFrame for testing."""
     rng = np.random.default_rng(seed)
-    dates = pd.date_range(end=datetime.today(), periods=days, freq="B")
 
     close = start_price + np.cumsum(rng.normal(0, 1, days))
-    close = np.maximum(close, 1.0)  # Prevent negative prices
+    close = np.maximum(close, 1.0)
+
+    # FIX: use a fixed start date so the index length never depends
+    # on what day of the week today is
+    dates = pd.bdate_range(start="2020-01-01", periods=days)
 
     return pd.DataFrame({
         "Open":   close * rng.uniform(0.99, 1.01, days),
@@ -35,6 +38,8 @@ def make_df(days: int = 100, start_price: float = 100.0, seed: int = 42) -> pd.D
     }, index=dates)
 
 
+
+    
 @pytest.fixture
 def sample_df():
     return make_df()
